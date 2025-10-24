@@ -9,11 +9,15 @@ import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
+import org.springframework.boot.autoconfigure.http.HttpMessageConverters;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.cbor.MappingJackson2CborHttpMessageConverter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import static com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES;
 
@@ -47,5 +51,18 @@ public class JacksonObjectMapper extends ObjectMapper {
 
         //注册功能模块 例如，可以添加自定义序列化器和反序列化器
         this.registerModule(simpleModule);
+    }
+
+    /**
+     * 拓展Spring MVC框架的消息转化器
+     *
+     */
+    protected void extendMessageConverters(List<HttpMessageConverter<?>> converters){
+        //创建一个消息转换器对象
+        MappingJackson2CborHttpMessageConverter converter = new MappingJackson2CborHttpMessageConverter();
+        //需要为消息转换器设置一个对象转换器 对象转换器把Java数据转换为Json数据
+        converter.setObjectMapper(new JacksonObjectMapper());
+        //将自己的消息转换器加入到容器中
+        converters.add(0, converter);
     }
 }
